@@ -1,0 +1,81 @@
+{
+  "grain": "incident-search",
+  "label": "gen-1",
+  "timestamp": "2026-12-06T09:37:43.342Z",
+  "driver": "manual",
+  "specDigest": "3279abc19c93035d",
+  "protectedDigest": "770ead3ef6d178a3",
+  "allGatesPassed": true,
+  "gates": {
+    "boundaries": {
+      "passed": true,
+      "summary": "10 disposable files verified; protected digest 770ead3ef6d178a3",
+      "durationMs": 11
+    },
+    "typecheck": {
+      "passed": true,
+      "summary": "All workspace packages typechecked cleanly (TS 7)",
+      "durationMs": 567
+    },
+    "lint": {
+      "passed": true,
+      "summary": "Zero UI conservation or lint violations",
+      "durationMs": 3230
+    },
+    "unitAndProperties": {
+      "passed": true,
+      "summary": "Passed packages/evals/src/grains/incident-search.eval.test.tsx",
+      "durationMs": 3430
+    },
+    "e2eAndA11y": {
+      "passed": true,
+      "summary": "Playwright E2E + axe-core WCAG passed (packages/evals/e2e/incident-search.spec.ts)",
+      "durationMs": 17282
+    }
+  },
+  "conceptualMass": {
+    "fileCount": 3,
+    "loc": 612,
+    "maxFileLoc": 499,
+    "totalBytes": 23442,
+    "exportCount": 9,
+    "internalImports": 2,
+    "files": [
+      {
+        "path": "packages/features/incident-search/src/grain.tsx",
+        "loc": 499,
+        "bytes": 19450
+      },
+      {
+        "path": "packages/features/incident-search/src/index.ts",
+        "loc": 1,
+        "bytes": 28
+      },
+      {
+        "path": "packages/features/incident-search/src/query.ts",
+        "loc": 112,
+        "bytes": 3964
+      }
+    ]
+  },
+  "telemetry": {
+    "totalBackendCalls": 2,
+    "graphqlCalls": 1,
+    "opensearchCalls": 1,
+    "loadDurationMs": 652.44,
+    "operations": [
+      "opensearch:incidents/_search",
+      "graphql:DirectoryMetadata"
+    ]
+  },
+  "health": {
+    "reactDoctorScore": 88,
+    "reactDoctorErrors": 0,
+    "reactDoctorWarnings": 2,
+    "fallowDeadCodeIssues": 0,
+    "fallowComplexityIssues": 2,
+    "fallowDuplicateClones": 0,
+    "fallowMaintainability": 90.3
+  },
+  "screenshotPath": ".regen/runs/incident-search/screenshots/gen-1.png"
+}

@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.turbo/
+.react-router/
+*.tsbuildinfo
+
+# Test & eval transient outputs
+coverage/
+test-results/
+playwright-report/
+.regen/tmp/
+
+# Env & OS
+.env
+.env.local
+.DS_Store
+*.log

@@ -1,0 +1,36 @@
+{
+  "name": "@regen-ops/evals",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
+    "@regen-ops/contracts": "workspace:*",
+    "@regen-ops/design-system": "workspace:*",
+    "@regen-ops/feature-incident-search": "workspace:*",
+    "@regen-ops/feature-incident-workbench": "workspace:*",
+    "@regen-ops/feature-ops-insights": "workspace:*",
+    "@regen-ops/mock-graphql": "workspace:*",
+    "@regen-ops/mock-opensearch": "workspace:*",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "fast-check": "^4.11.0",
+    "jsdom": "^31.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "grain": "ops-insights",
+  "label": "gen-1",
+  "timestamp": "2026-12-06T09:38:12.666Z",
+  "driver": "manual",
+  "specDigest": "bb0df81a1c006833",
+  "protectedDigest": "770ead3ef6d178a3",
+  "allGatesPassed": true,
+  "gates": {
+    "boundaries": {
+      "passed": true,
+      "summary": "10 disposable files verified; protected digest 770ead3ef6d178a3",
+      "durationMs": 12
+    },
+    "typecheck": {
+      "passed": true,
+      "summary": "All workspace packages typechecked cleanly (TS 7)",
+      "durationMs": 202
+    },
+    "lint": {
+      "passed": true,
+      "summary": "Zero UI conservation or lint violations",
+      "durationMs": 3423
+    },
+    "unitAndProperties": {
+      "passed": true,
+      "summary": "Passed packages/evals/src/grains/ops-insights.eval.test.tsx",
+      "durationMs": 3501
+    },
+    "e2eAndA11y": {
+      "passed": true,
+      "summary": "Playwright E2E + axe-core WCAG passed (packages/evals/e2e/ops-insights.spec.ts)",
+      "durationMs": 17143
+    }
+  },
+  "conceptualMass": {
+    "fileCount": 2,
+    "loc": 361,
+    "maxFileLoc": 360,
+    "totalBytes": 12983,
+    "exportCount": 3,
+    "internalImports": 1,
+    "files": [
+      {
+        "path": "packages/features/ops-insights/src/grain.tsx",
+        "loc": 360,
+        "bytes": 12955
+      },
+      {
+        "path": "packages/features/ops-insights/src/index.ts",
+        "loc": 1,
+        "bytes": 28
+      }
+    ]
+  },
+  "telemetry": {
+    "totalBackendCalls": 2,
+    "graphqlCalls": 1,
+    "opensearchCalls": 1,
+    "loadDurationMs": 444.11,
+    "operations": [
+      "opensearch:incidents/_search",
+      "graphql:InsightsServices"
+    ]
+  },
+  "health": {
+    "reactDoctorScore": 100,
+    "reactDoctorErrors": 0,
+    "reactDoctorWarnings": 0,
+    "fallowDeadCodeIssues": 0,
+    "fallowComplexityIssues": 1,
+    "fallowDuplicateClones": 0,
+    "fallowMaintainability": 91.7
+  },
+  "screenshotPath": ".regen/runs/ops-insights/screenshots/gen-1.png"
+}

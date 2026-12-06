@@ -1,0 +1,92 @@
+{
+  "grain": "incident-workbench",
+  "label": "gen-1",
+  "timestamp": "2026-12-06T09:36:44.775Z",
+  "driver": "manual",
+  "specDigest": "b308490091c30b31",
+  "protectedDigest": "770ead3ef6d178a3",
+  "allGatesPassed": true,
+  "gates": {
+    "boundaries": {
+      "passed": true,
+      "summary": "10 disposable files verified; protected digest 770ead3ef6d178a3",
+      "durationMs": 13
+    },
+    "typecheck": {
+      "passed": true,
+      "summary": "All workspace packages typechecked cleanly (TS 7)",
+      "durationMs": 578
+    },
+    "lint": {
+      "passed": true,
+      "summary": "Zero UI conservation or lint violations",
+      "durationMs": 3108
+    },
+    "unitAndProperties": {
+      "passed": true,
+      "summary": "Passed packages/evals/src/grains/incident-workbench.eval.test.tsx",
+      "durationMs": 3558
+    },
+    "e2eAndA11y": {
+      "passed": true,
+      "summary": "Playwright E2E + axe-core WCAG passed (packages/evals/e2e/incident-workbench.spec.ts)",
+      "durationMs": 20915
+    }
+  },
+  "conceptualMass": {
+    "fileCount": 5,
+    "loc": 815,
+    "maxFileLoc": 438,
+    "totalBytes": 29035,
+    "exportCount": 15,
+    "internalImports": 7,
+    "files": [
+      {
+        "path": "packages/features/incident-workbench/src/WorkbenchView.tsx",
+        "loc": 438,
+        "bytes": 18596
+      },
+      {
+        "path": "packages/features/incident-workbench/src/actions.ts",
+        "loc": 150,
+        "bytes": 4394
+      },
+      {
+        "path": "packages/features/incident-workbench/src/graphql.ts",
+        "loc": 109,
+        "bytes": 2292
+      },
+      {
+        "path": "packages/features/incident-workbench/src/index.ts",
+        "loc": 15,
+        "bytes": 562
+      },
+      {
+        "path": "packages/features/incident-workbench/src/loader.ts",
+        "loc": 103,
+        "bytes": 3191
+      }
+    ]
+  },
+  "telemetry": {
+    "totalBackendCalls": 2,
+    "graphqlCalls": 1,
+    "opensearchCalls": 1,
+    "loadDurationMs": 844.75,
+    "operations": [
+      "graphql:IncidentWorkbenchLoad",
+      "opensearch:runbooks/_search"
+    ]
+  },
+  "health": {
+    "reactDoctorScore": 79,
+    "reactDoctorErrors": 0,
+    "reactDoctorWarnings": 3,
+    "fallowDeadCodeIssues": 1,
+    "fallowComplexityIssues": 2,
+    "fallowDuplicateClones": 0,
+    "fallowMaintainability": 91.9
+  },
+  "screenshotPath": ".regen/runs/incident-workbench/screenshots/gen-1.png",
+  "architectureSummary": "gen-1 baseline: 5-file layout with single-component WorkbenchView"
+}

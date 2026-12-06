@@ -1,0 +1,31 @@
+{
+  "name": "@regen-ops/mock-graphql",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@regen-ops/contracts": "workspace:*",
+    "graphql": "^17.1.0",
+    "graphql-yoga": "^6.1.1"
+  },
+  "devDependencies": {
+    "@regen-ops/mock-opensearch": "workspace:*",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

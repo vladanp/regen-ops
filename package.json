@@ -1,0 +1,40 @@
+{
+  "name": "regen-ops",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "eslint .",
+    "regen:check-boundaries": "tsx packages/regen-cli/src/cli.ts check-boundaries",
+    "regen:snapshot": "tsx packages/regen-cli/src/cli.ts snapshot",
+    "regen:burn": "tsx packages/regen-cli/src/cli.ts burn",
+    "regen:run": "tsx packages/regen-cli/src/cli.ts run",
+    "regen:verify": "tsx packages/regen-cli/src/cli.ts verify",
+    "regen:compare": "tsx packages/regen-cli/src/cli.ts compare",
+    "regen:e2e": "pnpm --filter @regen-ops/evals test:e2e",
+    "health:fallow": "fallow --format compact",
+    "health:react-doctor": "react-doctor . -y --no-supply-chain --blocking none",
+    "health": "pnpm health:fallow && pnpm health:react-doctor"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "eslint": "^10.16.0",
+    "fallow": "^3.53.0",
+    "react-doctor": "^0.9.23",
+    "tsx": "^4.23.15",
+    "turbo": "^2.11.14",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

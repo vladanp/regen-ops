@@ -1,0 +1,82 @@
+@theme {
+  /* Typography */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Surfaces (Warm Stone Editorial Hierarchy) */
+  --color-surface-canvas: #f6f5f1;
+  --color-surface-panel: #ffffff;
+  --color-surface-subtle: #efede7;
+  --color-surface-hover: #e8e5dc;
+  --color-surface-inverse: #16181d;
+
+  /* Ink */
+  --color-ink-primary: #14161a;
+  --color-ink-secondary: #434954;
+  --color-ink-muted: #5d6470;
+  --color-ink-inverse: #f7f6f2;
+
+  /* Borders */
+  --color-line-subtle: #e2dfd7;
+  --color-line-strong: #c5c0b4;
+
+  /* Brand / Operational Accent (Deep Spruce) */
+  --color-accent-primary: #164e4d;
+  --color-accent-hover: #103b3a;
+  --color-accent-soft: #e3f0ef;
+  --color-accent-border: #a7cfcd;
+  --color-accent-ink: #ffffff;
+
+  /* Semantic Status & Severity Tokens (WCAG AA contrast >= 4.5:1) */
+  --color-status-danger-bg: #fdecec;
+  --color-status-danger-ink: #991b1b;
+  --color-status-danger-border: #f3b7b7;
+  --color-status-danger-solid: #b91c1c;
+
+  --color-status-warning-bg: #fef4e4;
+  --color-status-warning-ink: #8a3d0a;
+  --color-status-warning-border: #f2cc94;
+  --color-status-warning-solid: #b45309;
+
+  --color-status-info-bg: #e9f2fc;
+  --color-status-info-ink: #1d428a;
+  --color-status-info-border: #b8d4f4;
+  --color-status-info-solid: #1d4ed8;
+
+  --color-status-success-bg: #e7f6ed;
+  --color-status-success-ink: #145c32;
+  --color-status-success-border: #aedfc2;
+  --color-status-success-solid: #15803d;
+
+  --color-status-neutral-bg: #eeece6;
+  --color-status-neutral-ink: #383d47;
+  --color-status-neutral-border: #d2cec2;
+  --color-status-neutral-solid: #525866;
+
+  /* Highlight */
+  --color-highlight-bg: #fef0b8;
+  --color-highlight-ink: #14161a;
+
+  /* Radii & Shadows */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --shadow-panel: 0 1px 2px rgba(20, 22, 26, 0.05), 0 1px 1px rgba(20, 22, 26, 0.03);
+  --shadow-dialog: 0 18px 40px -12px rgba(20, 22, 26, 0.22);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-surface-canvas);
+    color: var(--color-ink-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-accent-primary);
+    outline-offset: 2px;
+  }
+}

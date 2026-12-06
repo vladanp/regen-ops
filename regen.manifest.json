@@ -1,0 +1,141 @@
+{
+  "version": "1.0.0",
+  "project": "regen-ops",
+  "scope": "@regen-ops",
+  "protected": [
+    {
+      "path": "regen.manifest.json",
+      "role": "boundary-manifest",
+      "description": "Declares protected conservation layers and burnable disposable feature grains."
+    },
+    {
+      "path": "AGENTS.md",
+      "role": "agent-constitution",
+      "description": "Operating rules for coding agents working in this regenerative monorepo."
+    },
+    {
+      "path": "eslint.config.mjs",
+      "role": "conservation-guardrail",
+      "description": "Enforces UI conservation and boundary lint rules on disposable grains."
+    },
+    {
+      "path": "specs",
+      "role": "canonical-specifications",
+      "description": "Behavioral intent, state machines, invariants, and UX contracts that outlive code."
+    },
+    {
+      "path": "packages/contracts",
+      "role": "boundary-contracts",
+      "description": "GraphQL SDL, OpenSearch mappings/DTOs, FeatureGrainModule TS contracts, Zod schemas, deterministic seed corpus."
+    },
+    {
+      "path": "packages/design-system",
+      "role": "ui-conservation-layer",
+      "description": "Semantic Tailwind v4 tokens, Radix accessible primitives, and WCAG conservation tests."
+    },
+    {
+      "path": "packages/evals",
+      "role": "evaluation-oracles",
+      "description": "Black-box Vitest + fast-check invariant suites, axe-core scans, Playwright E2E flows, and telemetry capture."
+    },
+    {
+      "path": "packages/provenance",
+      "role": "provenance-ledger",
+      "description": "Types, hashing, storage, and diffing for .regen/ provenance runs and generation comparisons."
+    },
+    {
+      "path": "packages/regen-cli",
+      "role": "regeneration-toolchain",
+      "description": "CLI for check-boundaries, snapshot, burn, Gemini-ready run, verify, and compare."
+    },
+    {
+      "path": "apps/mock-graphql",
+      "role": "mock-backend-graphql",
+      "description": "GraphQL Yoga HTTP server enforcing domain invariants and syncing mutations to mock-opensearch."
+    },
+    {
+      "path": "apps/mock-opensearch",
+      "role": "mock-backend-opensearch",
+      "description": "OpenSearch REST simulator with BM25 scoring, facets/aggregations, highlights, and deterministic reset."
+    },
+    {
+      "path": "apps/web",
+      "role": "thin-router-shell",
+      "description": "React Router v8 SSR Framework shell with v8 middleware, /design-system, /provenance, and thin route adapters."
+    }
+  ],
+  "disposable": {
+    "incident-search": {
+      "packageName": "@regen-ops/feature-incident-search",
+      "packageDir": "packages/features/incident-search",
+      "burnDir": "packages/features/incident-search/src",
+      "entryExport": "incidentSearchGrain",
+      "contractSymbol": "IncidentSearchGrain",
+      "specs": [
+        "specs/domain-invariants.spec.md",
+        "specs/incident-search.spec.md"
+      ],
+      "routePath": "/",
+      "previewPath": "/",
+      "allowedImports": [
+        "react",
+        "react-router",
+        "lucide-react",
+        "@regen-ops/contracts",
+        "@regen-ops/design-system"
+      ],
+      "evalSuites": {
+        "unit": "packages/evals/src/grains/incident-search.eval.test.tsx",
+        "e2e": "packages/evals/e2e/incident-search.spec.ts"
+      }
+    },
+    "incident-workbench": {
+      "packageName": "@regen-ops/feature-incident-workbench",
+      "packageDir": "packages/features/incident-workbench",
+      "burnDir": "packages/features/incident-workbench/src",
+      "entryExport": "incidentWorkbenchGrain",
+      "contractSymbol": "IncidentWorkbenchGrain",
+      "specs": [
+        "specs/domain-invariants.spec.md",
+        "specs/incident-workbench.spec.md"
+      ],
+      "routePath": "/incidents/:incidentId",
+      "previewPath": "/incidents/INC-1001",
+      "allowedImports": [
+        "react",
+        "react-router",
+        "lucide-react",
+        "@regen-ops/contracts",
+        "@regen-ops/design-system"
+      ],
+      "evalSuites": {
+        "unit": "packages/evals/src/grains/incident-workbench.eval.test.tsx",
+        "e2e": "packages/evals/e2e/incident-workbench.spec.ts"
+      }
+    },
+    "ops-insights": {
+      "packageName": "@regen-ops/feature-ops-insights",
+      "packageDir": "packages/features/ops-insights",
+      "burnDir": "packages/features/ops-insights/src",
+      "entryExport": "opsInsightsGrain",
+      "contractSymbol": "OpsInsightsGrain",
+      "specs": [
+        "specs/domain-invariants.spec.md",
+        "specs/ops-insights.spec.md"
+      ],
+      "routePath": "/insights",
+      "previewPath": "/insights",
+      "allowedImports": [
+        "react",
+        "react-router",
+        "lucide-react",
+        "@regen-ops/contracts",
+        "@regen-ops/design-system"
+      ],
+      "evalSuites": {
+        "unit": "packages/evals/src/grains/ops-insights.eval.test.tsx",
+        "e2e": "packages/evals/e2e/ops-insights.spec.ts"
+      }
+    }
+  }
+}
