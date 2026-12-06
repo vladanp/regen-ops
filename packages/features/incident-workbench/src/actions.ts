@@ -1,44 +1,208 @@
 import {
   GraphQLBoundaryError,
+  IncidentStatusSchema,
+  SeveritySchema,
   type GrainActionArgs,
   type IncidentStatus,
   type Severity
 } from "@regen-ops/contracts";
 import {
-  ADD_TIMELINE_NOTE_MUTATION,
+  ADD_NOTE_MUTATION,
   ASSIGN_COMMANDER_MUTATION,
   ESCALATE_SEVERITY_MUTATION,
   LINK_RUNBOOK_MUTATION,
   TRANSITION_STATUS_MUTATION,
   UPDATE_DETAILS_MUTATION
-} from "./graphql.js";
+} from "./queries.js";
+import type { WorkbenchActionData, WorkbenchIntent } from "./types.js";
 
-export interface WorkbenchActionData {
-  readonly ok: boolean;
-  readonly intent: string;
-  readonly message?: string;
-  readonly error?: {
-    readonly code: string;
-    readonly message: string;
-  };
+type IntentHandler = (
+  ctx: GrainActionArgs["ctx"],
+  incidentId: string,
+  formData: FormData
+) => Promise<WorkbenchActionData>;
+
+function readField(formData: FormData, key: string): string {
+  const raw = formData.get(key);
+  return typeof raw === "string" ? raw.trim() : "";
 }
 
-function mapActionError(intent: string, err: unknown): WorkbenchActionData {
-  if (err instanceof GraphQLBoundaryError) {
-    return {
-      ok: false,
-      intent,
-      error: { code: err.code, message: err.message }
-    };
-  }
-  return {
-    ok: false,
-    intent,
-    error: {
-      code: "VALIDATION_ERROR",
-      message: err instanceof Error ? err.message : "Operation failed."
+function parseTags(rawTags: string): string[] {
+  const unique = new Set<string>();
+  for (const part of rawTags.split(",")) {
+    const trimmed = part.trim();
+    if (trimmed.length > 0) {
+      unique.add(trimmed);
     }
-  };
+  }
+  return Array.from(unique);
+}
+
+function actionSuccess(intent: WorkbenchIntent, message: string): WorkbenchActionData {
+  return { ok: true, intent, message };
+}
+
+function actionError(intent: string, code: string, message: string): WorkbenchActionData {
+  return { ok: false, intent, error: { code, message } };
+}
+
+function toActionError(intent: string, error: unknown): WorkbenchActionData {
+  if (error instanceof GraphQLBoundaryError) {
+    return actionError(intent, error.code, error.message);
+  }
+  if (error instanceof Error) {
+    return actionError(intent, "VALIDATION_ERROR", error.message);
+  }
+  return actionError(intent, "VALIDATION_ERROR", "An unexpected error occurred.");
+}
+
+async function handleTransitionStatus(
+  ctx: GrainActionArgs["ctx"],
+  incidentId: string,
+  formData: FormData
+): Promise<WorkbenchActionData> {
+  const parsedStatus = IncidentStatusSchema.safeParse(readField(formData, "targetStatus"));
+  if (!parsedStatus.success) {
+    return actionError("transition-status", "VALIDATION_ERROR", "Select a valid target status.");
+  }
+
+  const reason = readField(formData, "reason");
+  const postmortemSummary = readField(formData, "postmortemSummary");
+
+  const data = await ctx.graphqlClient.query<{
+    transitionIncidentStatus: { id: string; status: IncidentStatus };
+  }>(TRANSITION_STATUS_MUTATION, {
+    input: {
+      incidentId,
+      targetStatus: parsedStatus.data,
+      ...(reason ? { reason } : {}),
+      ...(postmortemSummary ? { postmortemSummary } : {})
+    }
+  });
+
+  return actionSuccess(
+    "transition-status",
+    `Incident status transitioned to ${data.transitionIncidentStatus.status}.`
+  );
+}
+
+async function handleEscalateSeverity(
+  ctx: GrainActionArgs["ctx"],
+  incidentId: string,
+  formData: FormData
+): Promise<WorkbenchActionData> {
+  const parsedSeverity = SeveritySchema.safeParse(readField(formData, "severity"));
+  if (!parsedSeverity.success) {
+    return actionError("escalate-severity", "VALIDATION_ERROR", "Select a valid severity level.");
+  }
+
+  const reason = readField(formData, "reason");
+  const data = await ctx.graphqlClient.query<{
+    escalateIncidentSeverity: { id: string; severity: Severity };
+  }>(ESCALATE_SEVERITY_MUTATION, {
+    input: {
+      incidentId,
+      severity: parsedSeverity.data,
+      ...(reason ? { reason } : {})
+    }
+  });
+
+  return actionSuccess(
+    "escalate-severity",
+    `Incident severity updated to ${data.escalateIncidentSeverity.severity}.`
+  );
+}
+
+async function handleAssignCommander(
+  ctx: GrainActionArgs["ctx"],
+  incidentId: string,
+  formData: FormData
+): Promise<WorkbenchActionData> {
+  const commanderId = readField(formData, "commanderId");
+  if (!commanderId) {
+    return actionError("assign-commander", "VALIDATION_ERROR", "Select an incident commander.");
+  }
+
+  const data = await ctx.graphqlClient.query<{
+    assignIncidentCommander: { id: string; commander: { name: string } };
+  }>(ASSIGN_COMMANDER_MUTATION, { incidentId, commanderId });
+
+  return actionSuccess(
+    "assign-commander",
+    `Incident commander assigned to ${data.assignIncidentCommander.commander.name}.`
+  );
+}
+
+async function handleUpdateDetails(
+  ctx: GrainActionArgs["ctx"],
+  incidentId: string,
+  formData: FormData
+): Promise<WorkbenchActionData> {
+  const tags = parseTags(readField(formData, "tags"));
+  const hasPostmortem = formData.has("postmortemSummary");
+  const postmortemSummary = readField(formData, "postmortemSummary");
+
+  await ctx.graphqlClient.query<{ updateIncidentDetails: { id: string } }>(
+    UPDATE_DETAILS_MUTATION,
+    {
+      input: {
+        incidentId,
+        tags,
+        ...(hasPostmortem ? { postmortemSummary: postmortemSummary || null } : {})
+      }
+    }
+  );
+
+  return actionSuccess("update-details", "Incident details saved.");
+}
+
+async function handleLinkRunbook(
+  ctx: GrainActionArgs["ctx"],
+  incidentId: string,
+  formData: FormData
+): Promise<WorkbenchActionData> {
+  const runbookId = readField(formData, "runbookId");
+  if (!runbookId) {
+    return actionError("link-runbook", "VALIDATION_ERROR", "Runbook ID is required.");
+  }
+
+  await ctx.graphqlClient.query<{ linkRunbook: { id: string } }>(LINK_RUNBOOK_MUTATION, {
+    incidentId,
+    runbookId
+  });
+
+  return actionSuccess("link-runbook", `Runbook ${runbookId} linked to incident.`);
+}
+
+async function handleAddNote(
+  ctx: GrainActionArgs["ctx"],
+  incidentId: string,
+  formData: FormData
+): Promise<WorkbenchActionData> {
+  const message = readField(formData, "message");
+  if (!message) {
+    return actionError("add-note", "VALIDATION_ERROR", "Timeline note cannot be empty.");
+  }
+
+  await ctx.graphqlClient.query<{ addTimelineNote: { id: string } }>(ADD_NOTE_MUTATION, {
+    incidentId,
+    message
+  });
+
+  return actionSuccess("add-note", "Timeline note posted.");
+}
+
+const INTENT_HANDLERS: Record<WorkbenchIntent, IntentHandler> = {
+  "transition-status": handleTransitionStatus,
+  "escalate-severity": handleEscalateSeverity,
+  "assign-commander": handleAssignCommander,
+  "update-details": handleUpdateDetails,
+  "link-runbook": handleLinkRunbook,
+  "add-note": handleAddNote
+};
+
+function isWorkbenchIntent(value: string): value is WorkbenchIntent {
+  return Object.prototype.hasOwnProperty.call(INTENT_HANDLERS, value);
 }
 
 export async function actWorkbench({
@@ -46,116 +210,21 @@ export async function actWorkbench({
   params,
   ctx
 }: GrainActionArgs): Promise<WorkbenchActionData> {
-  const incidentId = params.incidentId ?? "";
+  const incidentId = (params.incidentId ?? "").trim();
   const formData = await request.formData();
-  const intent = String(formData.get("intent") ?? "");
+  const intent = readField(formData, "intent");
+
+  if (!incidentId) {
+    return actionError(intent || "unknown", "NOT_FOUND", "Incident ID is missing.");
+  }
+
+  if (!isWorkbenchIntent(intent)) {
+    return actionError(intent || "unknown", "VALIDATION_ERROR", `Unsupported action intent: "${intent}".`);
+  }
 
   try {
-    switch (intent) {
-      case "transition-status": {
-        const targetStatus = String(formData.get("targetStatus") ?? "") as IncidentStatus;
-        const reason = String(formData.get("reason") ?? "").trim() || undefined;
-        const postmortemSummary =
-          String(formData.get("postmortemSummary") ?? "").trim() || undefined;
-
-        await ctx.graphqlClient.query(TRANSITION_STATUS_MUTATION, {
-          input: { incidentId, targetStatus, reason, postmortemSummary }
-        });
-        return {
-          ok: true,
-          intent,
-          message: `Incident status transitioned to ${targetStatus}.`
-        };
-      }
-
-      case "escalate-severity": {
-        const severity = String(formData.get("severity") ?? "") as Severity;
-        const reason = String(formData.get("reason") ?? "").trim() || undefined;
-        await ctx.graphqlClient.query(ESCALATE_SEVERITY_MUTATION, {
-          input: { incidentId, severity, reason }
-        });
-        return {
-          ok: true,
-          intent,
-          message: `Incident severity updated to ${severity}.`
-        };
-      }
-
-      case "assign-commander": {
-        const commanderId = String(formData.get("commanderId") ?? "");
-        await ctx.graphqlClient.query(ASSIGN_COMMANDER_MUTATION, {
-          incidentId,
-          commanderId
-        });
-        return {
-          ok: true,
-          intent,
-          message: "Incident commander reassigned."
-        };
-      }
-
-      case "update-details": {
-        const rawTags = String(formData.get("tags") ?? "");
-        const tags = Array.from(
-          new Set(
-            rawTags
-              .split(",")
-              .map((t) => t.trim().toLowerCase())
-              .filter(Boolean)
-          )
-        );
-        const postmortemSummary = String(formData.get("postmortemSummary") ?? "").trim();
-        await ctx.graphqlClient.query(UPDATE_DETAILS_MUTATION, {
-          input: {
-            incidentId,
-            tags,
-            postmortemSummary: postmortemSummary.length > 0 ? postmortemSummary : null
-          }
-        });
-        return {
-          ok: true,
-          intent,
-          message: "Incident tags and postmortem details saved."
-        };
-      }
-
-      case "link-runbook": {
-        const runbookId = String(formData.get("runbookId") ?? "");
-        await ctx.graphqlClient.query(LINK_RUNBOOK_MUTATION, {
-          incidentId,
-          runbookId
-        });
-        return {
-          ok: true,
-          intent,
-          message: `Linked runbook ${runbookId} to incident.`
-        };
-      }
-
-      case "add-note": {
-        const message = String(formData.get("message") ?? "").trim();
-        await ctx.graphqlClient.query(ADD_TIMELINE_NOTE_MUTATION, {
-          incidentId,
-          message
-        });
-        return {
-          ok: true,
-          intent,
-          message: "Timeline note recorded."
-        };
-      }
-
-      default:
-        return {
-          ok: false,
-          intent,
-          error: {
-            code: "VALIDATION_ERROR",
-            message: `Unknown workbench action intent "${intent}".`
-          }
-        };
-    }
-  } catch (err) {
-    return mapActionError(intent, err);
+    return await INTENT_HANDLERS[intent](ctx, incidentId, formData);
+  } catch (error) {
+    return toActionError(intent, error);
   }
 }

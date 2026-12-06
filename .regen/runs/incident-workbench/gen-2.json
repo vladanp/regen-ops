@@ -1,0 +1,122 @@
+{
+  "grain": "incident-workbench",
+  "label": "gen-2",
+  "timestamp": "2026-12-06T09:53:59.758Z",
+  "driver": "isolated-subagent",
+  "specDigest": "b308490091c30b31",
+  "protectedDigest": "770ead3ef6d178a3",
+  "allGatesPassed": true,
+  "gates": {
+    "boundaries": {
+      "passed": true,
+      "summary": "16 disposable files verified; protected digest 770ead3ef6d178a3",
+      "durationMs": 11
+    },
+    "typecheck": {
+      "passed": true,
+      "summary": "All workspace packages typechecked cleanly (TS 7)",
+      "durationMs": 5552
+    },
+    "lint": {
+      "passed": true,
+      "summary": "Zero UI conservation or lint violations",
+      "durationMs": 3235
+    },
+    "unitAndProperties": {
+      "passed": true,
+      "summary": "Passed packages/evals/src/grains/incident-workbench.eval.test.tsx",
+      "durationMs": 3646
+    },
+    "e2eAndA11y": {
+      "passed": true,
+      "summary": "Playwright E2E + axe-core WCAG passed (packages/evals/e2e/incident-workbench.spec.ts)",
+      "durationMs": 17252
+    }
+  },
+  "conceptualMass": {
+    "fileCount": 11,
+    "loc": 1113,
+    "maxFileLoc": 199,
+    "totalBytes": 39146,
+    "exportCount": 21,
+    "internalImports": 17,
+    "files": [
+      {
+        "path": "packages/features/incident-workbench/src/actions.ts",
+        "loc": 199,
+        "bytes": 6868
+      },
+      {
+        "path": "packages/features/incident-workbench/src/components/CommandControlsPanel.tsx",
+        "loc": 110,
+        "bytes": 3857
+      },
+      {
+        "path": "packages/features/incident-workbench/src/components/LifecyclePanel.tsx",
+        "loc": 156,
+        "bytes": 5176
+      },
+      {
+        "path": "packages/features/incident-workbench/src/components/RunbooksPanel.tsx",
+        "loc": 129,
+        "bytes": 4662
+      },
+      {
+        "path": "packages/features/incident-workbench/src/components/TimelinePanel.tsx",
+        "loc": 95,
+        "bytes": 3413
+      },
+      {
+        "path": "packages/features/incident-workbench/src/components/WorkbenchHeader.tsx",
+        "loc": 100,
+        "bytes": 4284
+      },
+      {
+        "path": "packages/features/incident-workbench/src/components/WorkbenchView.tsx",
+        "loc": 96,
+        "bytes": 3539
+      },
+      {
+        "path": "packages/features/incident-workbench/src/index.ts",
+        "loc": 53,
+        "bytes": 1383
+      },
+      {
+        "path": "packages/features/incident-workbench/src/loader.ts",
+        "loc": 67,
+        "bytes": 2017
+      },
+      {
+        "path": "packages/features/incident-workbench/src/queries.ts",
+        "loc": 66,
+        "bytes": 2868
+      },
+      {
+        "path": "packages/features/incident-workbench/src/types.ts",
+        "loc": 42,
+        "bytes": 1079
+      }
+    ]
+  },
+  "telemetry": {
+    "totalBackendCalls": 2,
+    "graphqlCalls": 1,
+    "opensearchCalls": 1,
+    "loadDurationMs": 506.01,
+    "operations": [
+      "graphql:IncidentWorkbenchLoad",
+      "opensearch:runbooks/_search"
+    ]
+  },
+  "health": {
+    "reactDoctorScore": 100,
+    "reactDoctorErrors": 0,
+    "reactDoctorWarnings": 0,
+    "fallowDeadCodeIssues": 0,
+    "fallowComplexityIssues": 0,
+    "fallowDuplicateClones": 0,
+    "fallowMaintainability": 92.2
+  },
+  "screenshotPath": ".regen/runs/incident-workbench/screenshots/gen-2.png",
+  "architectureSummary": "gen-2 regenerated: modular subcomponents + table-driven action handlers"
+}

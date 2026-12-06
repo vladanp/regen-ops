@@ -1,111 +1,76 @@
-import type {
-  GrainLoadArgs,
-  IncidentStatus,
-  Responder,
-  Runbook,
-  RunbookSearchDocument,
-  Severity,
-  TimelineEvent
+import {
+  OPENSEARCH_INDICES,
+  computeSlaState,
+  type GrainLoadArgs,
+  type Responder,
+  type Runbook,
+  type RunbookSearchDocument
 } from "@regen-ops/contracts";
-import { WORKBENCH_LOAD_QUERY } from "./graphql.js";
+import { WORKBENCH_LOAD_QUERY, buildRunbookSearchRequest } from "./queries.js";
+import type { WorkbenchIncident, WorkbenchLoaderData } from "./types.js";
 
-export interface WorkbenchIncidentDetail {
-  readonly id: string;
-  readonly title: string;
-  readonly summary: string;
-  readonly severity: Severity;
-  readonly status: IncidentStatus;
-  readonly serviceId: string;
-  readonly service: {
-    readonly id: string;
-    readonly name: string;
-    readonly tier: string;
-    readonly ownerTeam: string;
-  };
-  readonly commanderId: string;
-  readonly commander: {
-    readonly id: string;
-    readonly name: string;
-    readonly role: string;
-    readonly team: string;
-  };
-  readonly tags: readonly string[];
-  readonly runbookIds: readonly string[];
-  readonly linkedRunbooks: readonly Runbook[];
-  readonly postmortemSummary: string | null;
-  readonly createdAt: string;
-  readonly updatedAt: string;
-  readonly resolvedAt: string | null;
-  readonly slaTargetMinutes: number;
-  readonly slaBreached: boolean;
-  readonly timeline: readonly TimelineEvent[];
-}
-
-export interface WorkbenchLoaderData {
-  readonly incidentId: string;
-  readonly incident: WorkbenchIncidentDetail | null;
-  readonly responders: readonly Pick<Responder, "id" | "name" | "role" | "team">[];
-  readonly recommendedRunbooks: readonly RunbookSearchDocument[];
-  readonly actor: Pick<Responder, "id" | "name" | "role">;
+interface WorkbenchGraphQLResponse {
+  readonly incident: WorkbenchIncident | null;
+  readonly responders: readonly Responder[];
+  readonly runbooks: readonly Runbook[];
 }
 
 export async function loadWorkbench({ params, ctx }: GrainLoadArgs): Promise<WorkbenchLoaderData> {
-  const incidentId = params.incidentId ?? "";
+  const incidentId = (params.incidentId ?? "").trim();
+
   if (!incidentId) {
     return {
       incidentId: "",
       incident: null,
       responders: ctx.responders,
       recommendedRunbooks: [],
-      actor: { id: ctx.actor.id, name: ctx.actor.name, role: ctx.actor.role }
+      catalogRunbookCount: 0,
+      elapsedMinutes: 0,
+      actor: ctx.actor
     };
   }
 
-  const gqlResult = await ctx.graphqlClient.query<{
-    incident: WorkbenchIncidentDetail | null;
-    responders: Pick<Responder, "id" | "name" | "role" | "team">[];
-  }>(WORKBENCH_LOAD_QUERY, { id: incidentId });
+  const gqlData = await ctx.graphqlClient.query<WorkbenchGraphQLResponse>(WORKBENCH_LOAD_QUERY, {
+    incidentId
+  });
 
-  if (!gqlResult.incident) {
+  if (!gqlData.incident) {
     return {
       incidentId,
       incident: null,
-      responders: gqlResult.responders,
+      responders: gqlData.responders,
       recommendedRunbooks: [],
-      actor: { id: ctx.actor.id, name: ctx.actor.name, role: ctx.actor.role }
+      catalogRunbookCount: gqlData.runbooks.length,
+      elapsedMinutes: 0,
+      actor: ctx.actor
     };
   }
 
-  const incident = gqlResult.incident;
-  const searchQueryText = [incident.title, ...incident.tags].join(" ");
-  const osRes = await ctx.opensearchClient.search<RunbookSearchDocument>("runbooks", {
-    size: 5,
-    query: {
-      bool: {
-        should: [
-          { term: { serviceId: incident.serviceId } },
-          {
-            multi_match: {
-              query: searchQueryText,
-              fields: ["title^3", "tags^3", "summary^2", "steps"]
-            }
-          }
-        ],
-        minimum_should_match: 1
-      }
-    }
-  });
+  const incident = gqlData.incident;
+  const searchResponse = await ctx.opensearchClient.search<RunbookSearchDocument>(
+    OPENSEARCH_INDICES.runbooks,
+    buildRunbookSearchRequest(incident)
+  );
 
-  const linkedSet = new Set(incident.runbookIds);
-  const recommendedRunbooks = osRes.hits.hits
-    .map((h) => h._source)
-    .filter((rb) => !linkedSet.has(rb.id));
+  const linkedIds = new Set(incident.runbookIds);
+  const recommendedRunbooks = searchResponse.hits.hits
+    .map((hit) => hit._source)
+    .filter((runbook) => !linkedIds.has(runbook.id));
+
+  const slaState = computeSlaState(
+    incident.severity,
+    incident.createdAt,
+    ctx.referenceNowIso,
+    incident.resolvedAt
+  );
 
   return {
     incidentId,
     incident,
-    responders: gqlResult.responders,
+    responders: gqlData.responders,
     recommendedRunbooks,
-    actor: { id: ctx.actor.id, name: ctx.actor.name, role: ctx.actor.role }
+    catalogRunbookCount: gqlData.runbooks.length,
+    elapsedMinutes: slaState.elapsedMinutes,
+    actor: ctx.actor
   };
 }
