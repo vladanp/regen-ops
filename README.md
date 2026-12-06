@@ -4,6 +4,8 @@ A working **Incident & Runbook Ops Hub** built as a **Turborepo + pnpm + TypeScr
 
 Inspired by Chad Fowler's essays on regenerative software and his ACM talk *"An Architectural Approach to Regenerative Software"*.
 
+> **New here?** Read **[How It Works — Step-by-Step Visual & Architecture Guide](./docs/HOW_IT_WORKS.md)** for a plain-English walkthrough with Mermaid architecture graphs, runtime sequence diagrams, and real `gen-1` vs. `gen-2` screenshots.
+
 ---
 
 ## Architecture: What Can & Cannot Be Deleted
